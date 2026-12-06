@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Compute.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+29c0f3c1bb2fdb18696a490309b15faa6dcb0a21")]
 [assembly: System.Reflection.AssemblyProductAttribute("Compute.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Compute.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

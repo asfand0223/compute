@@ -7,7 +7,9 @@ on:
     branches: [master]
 
 jobs:
-  test:
+  server:
+    name: Server (.NET)
+
     runs-on: ubuntu-latest
 
     defaults:
@@ -29,3 +31,30 @@ jobs:
 
       - name: Test
         run: dotnet test --no-build --verbosity normal
+
+  client:
+    name: Client (React)
+
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: client
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npx vitest run

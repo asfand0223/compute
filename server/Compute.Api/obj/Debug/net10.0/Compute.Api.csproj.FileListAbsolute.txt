@@ -32,3 +32,4 @@
 /home/aali/git/compute/server/Compute.Api/obj/Debug/net10.0/staticwebassets.build.endpoints.json
 /home/aali/git/compute/server/Compute.Api/obj/Debug/net10.0/swae.build.ex.cache
 /home/aali/git/compute/server/Compute.Api/bin/Debug/net10.0/appsettings.json
+/home/aali/git/compute/server/Compute.Api/obj/Debug/net10.0/Compute.Api.sourcelink.json
