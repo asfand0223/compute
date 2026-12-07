@@ -6,4 +6,5 @@ export default [
   route("basket", "routes/basket.tsx"),
   route("checkout", "routes/checkout.tsx"),
   route("orders/:reference", "routes/order-confirmation.tsx"),
+  route("products/:id", "routes/product-detail.tsx"),
 ] satisfies RouteConfig;

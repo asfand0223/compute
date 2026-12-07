@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
 import { ProductCard } from "./ProductCard";
 import type { Product } from "~/types/product";
+import { MemoryRouter } from "react-router";
 
 const product: Product = {
 	id: 1,
@@ -15,9 +16,11 @@ const product: Product = {
 
 const renderCard = (overrides: Partial<Product> = {}, onAddToBasket = vi.fn()) => {
 	render(
-		<ul>
-			<ProductCard product={{ ...product, ...overrides }} onAddToBasket={onAddToBasket} />
-		</ul>
+		<MemoryRouter>
+			<ul>
+				<ProductCard product={{ ...product, ...overrides }} onAddToBasket={onAddToBasket} />
+			</ul>
+		</MemoryRouter>
 	);
 	return { onAddToBasket };
 };
@@ -66,5 +69,13 @@ describe("ProductCard", () => {
 		renderCard({ inStock: false });
 
 		expect(screen.getByRole("button", { name: "Out of stock" })).toBeDisabled();
+	});
+
+	test("links the image and name to the product page", () => {
+		renderCard();
+
+		const links = screen.getAllByRole("link", { name: "RTX 5070" });
+		expect(links).toHaveLength(2);
+		links.forEach((link) => expect(link).toHaveAttribute("href", "/products/1"));
 	});
 });

@@ -1,5 +1,6 @@
 import type { Product } from "~/types/product";
 import { formatPrice } from "~/lib/format";
+import { Link } from "react-router";
 
 type Props = {
   product: Product;
@@ -9,14 +10,20 @@ type Props = {
 export function ProductCard({ product, onAddToBasket }: Props) {
 	return (
 		<li className="flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
-			{product.imageUrl ? (
-				<img src={product.imageUrl} alt={product.name} className="aspect-[4/3] w-full object-cover" />
-			) : (
-				<div className="aspect-[4/3] w-full bg-gray-100" />
-			)}
+			<Link to={`/products/${product.id}`}>
+				{product.imageUrl ? (
+					<img src={product.imageUrl} alt={product.name} className="aspect-[4/3] w-full object-cover" />
+				) : (
+					<div className="aspect-[4/3] w-full bg-gray-100" />
+				)}
+			</Link>
 
 			<div className="flex flex-1 flex-col gap-2 p-4">
-				<h2 className="text-lg font-semibold text-gray-900">{product.name}</h2>
+				<h2 className="text-lg font-semibold text-gray-900">
+					<Link to={`/products/${product.id}`} className="hover:underline">
+						{product.name}
+					</Link>
+				</h2>
 				<p className="flex-1 text-sm text-gray-600">{product.description}</p>
 				<div className="flex items-center justify-between">
 					<span className="text-xl font-bold text-gray-900">{formatPrice(product.price)}</span>

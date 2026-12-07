@@ -1,14 +1,10 @@
 import type { Route } from "./+types/products";
-import type { Product } from "~/types/product";
 import { ProductCard } from "~/components/ProductCard";
 import { useBasket } from "../context/BasketContext";
+import { getProducts } from "~/lib/productsApi";
 
 export async function clientLoader() {
-	const res = await fetch("/api/products");
-	if (!res.ok) {
-		throw new Response("Failed to load products", { status: res.status });
-	}
-	const products: Product[] = await res.json();
+	const products = await getProducts();
 	return { products };
 }
 
