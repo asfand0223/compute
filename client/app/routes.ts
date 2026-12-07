@@ -4,4 +4,6 @@ export default [
   index("routes/home.tsx"),
   route("products", "routes/products.tsx"),
   route("basket", "routes/basket.tsx"),
+  route("checkout", "routes/checkout.tsx"),
+  route("orders/:reference", "routes/order-confirmation.tsx"),
 ] satisfies RouteConfig;

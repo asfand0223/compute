@@ -7,6 +7,7 @@ namespace Compute.Api.Services;
 public interface IOrderService
 {
     Task<CreateOrderResult> CreateAsync(CreateOrderRequest request, CancellationToken ct = default);
+    Task<OrderResponse?> GetByReferenceAsync(Guid reference, CancellationToken ct = default);
 }
 
 public class OrderService(
@@ -84,5 +85,14 @@ public class OrderService(
         await transaction.CommitAsync(ct);
 
         return new(CreateOrderStatus.Created, order.ToResponse());
+    }
+
+    public async Task<OrderResponse?> GetByReferenceAsync(
+        Guid reference,
+        CancellationToken ct = default
+    )
+    {
+        var order = await orders.GetByReferenceAsync(reference, ct);
+        return order?.ToResponse();
     }
 }

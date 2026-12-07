@@ -16,7 +16,7 @@ public class OrdersController(IOrderService orderService) : ControllerBase
         return result.Status switch
         {
             CreateOrderStatus.Created => Created(
-                $"/orders/{result.Order!.Reference}",
+                $"/api/orders/{result.Order!.Reference}",
                 result.Order
             ),
             CreateOrderStatus.AlreadyExists => Ok(result.Order),
@@ -30,5 +30,12 @@ public class OrdersController(IOrderService orderService) : ControllerBase
             ),
             _ => Problem(statusCode: StatusCodes.Status500InternalServerError),
         };
+    }
+
+    [HttpGet("{reference:guid}")]
+    public async Task<IActionResult> GetByReference(Guid reference, CancellationToken ct)
+    {
+        var order = await orderService.GetByReferenceAsync(reference, ct);
+        return order is null ? NotFound() : Ok(order);
     }
 }

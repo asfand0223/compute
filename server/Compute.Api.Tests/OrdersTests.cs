@@ -196,4 +196,48 @@ public class OrdersTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsync
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Fact]
+    public async Task GetByReference_Exists_ReturnsOrderWithItems()
+    {
+        var cpu = NewProduct("CPU", price: 100m);
+        await factory.SeedAsync(cpu);
+        var created = await _client.PostAsJsonAsync(
+            OrdersUrl,
+            NewRequest(items: new CreateOrderItemRequest(cpu.Id, 2))
+        );
+        var createdOrder = await created.Content.ReadFromJsonAsync<OrderResponse>();
+
+        var response = await _client.GetAsync($"{OrdersUrl}/{createdOrder!.Reference}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var order = await response.Content.ReadFromJsonAsync<OrderResponse>();
+        Assert.Equal(createdOrder.Reference, order!.Reference);
+        Assert.Equal(200m, order.Total);
+        var item = Assert.Single(order.Items);
+        Assert.Equal("CPU", item.ProductName);
+    }
+
+    [Fact]
+    public async Task GetByReference_Unknown_Returns404()
+    {
+        var response = await _client.GetAsync($"{OrdersUrl}/{Guid.NewGuid()}");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Create_LocationHeader_PointsToTheOrder()
+    {
+        var cpu = NewProduct("CPU");
+        await factory.SeedAsync(cpu);
+
+        var created = await _client.PostAsJsonAsync(
+            OrdersUrl,
+            NewRequest(items: new CreateOrderItemRequest(cpu.Id, 1))
+        );
+        var response = await _client.GetAsync(created.Headers.Location);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
 }

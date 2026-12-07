@@ -1,5 +1,6 @@
 import type { Basket } from "~/types/basket";
 import { emptyBasket } from "~/lib/basket";
+import { clearCheckoutKey } from "~/lib/checkoutKey";
 
 const STORAGE_KEY = "basket";
 const listeners = new Set<() => void>();
@@ -31,6 +32,7 @@ export function subscribe(listener: () => void) {
 }
 
 export function update(updater: (basket: Basket) => Basket) {
+	clearCheckoutKey();
 	current = updater(getSnapshot());
 	try {
 		localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
