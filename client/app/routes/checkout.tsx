@@ -4,9 +4,7 @@ import { useBasket } from "~/context/BasketContext";
 import { total } from "~/lib/basket";
 import { getCheckoutKey } from "~/lib/checkoutKey";
 import { createOrder } from "~/lib/ordersApi";
-
-const formatPrice = (price: number) =>
-	new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(price);
+import { formatPrice } from "~/lib/format";
 
 const inputClass = "w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900";
 

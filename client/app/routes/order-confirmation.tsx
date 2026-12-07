@@ -1,9 +1,7 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/order-confirmation";
 import { getOrder } from "~/lib/ordersApi";
-
-const formatPrice = (price: number) =>
-	new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(price);
+import { formatPrice } from "~/lib/format";
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
 	const order = await getOrder(params.reference);

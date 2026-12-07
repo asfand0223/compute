@@ -1,7 +1,5 @@
 import type { Product } from "~/types/product";
-
-const formatPrice = (price: number) =>
-	new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(price);
+import { formatPrice } from "~/lib/format";
 
 type Props = {
   product: Product;

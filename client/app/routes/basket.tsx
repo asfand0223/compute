@@ -1,9 +1,7 @@
 import { Link } from "react-router";
 import { useBasket } from "~/context/BasketContext";
 import { total } from "~/lib/basket";
-
-const formatPrice = (price: number) =>
-	new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(price);
+import { formatPrice } from "~/lib/format";
 
 export default function Basket() {
 	const { basket, remove, updateQuantity } = useBasket();
