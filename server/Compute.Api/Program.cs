@@ -8,8 +8,11 @@ builder.Services.AddControllers();
 
 var app = builder.Build();
 
+app.UseDefaultFiles();
+app.UseStaticFiles();
 app.MapGet("/health", () => "ok");
 app.MapControllers();
+app.MapFallbackToFile("index.html");
 
 app.Run();
 

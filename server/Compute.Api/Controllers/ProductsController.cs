@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Compute.Api.Controllers;
 
 [ApiController]
-[Route("products")]
+[Route("api/[controller]")]
 public class ProductsController(IProductService productService) : ControllerBase
 {
     [HttpGet]

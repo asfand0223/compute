@@ -2,10 +2,8 @@ import type { Route } from "./+types/products";
 import type { Product } from "~/types/product";
 import { ProductCard } from "~/components/ProductCard";
 
-const API_URL = process.env.API_URL ?? "http://localhost:5000";
-
-export async function loader() {
-	const res = await fetch(`${API_URL}/products`);
+export async function clientLoader() {
+	const res = await fetch("/api/products");
 	if (!res.ok) {
 		throw new Response("Failed to load products", { status: res.status });
 	}
