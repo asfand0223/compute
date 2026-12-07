@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, test } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, test, vi } from "vitest";
 import { ProductCard } from "./ProductCard";
 import type { Product } from "~/types/product";
 
@@ -12,12 +13,14 @@ const product: Product = {
 	inStock: true,
 };
 
-const renderCard = (overrides: Partial<Product> = {}) =>
+const renderCard = (overrides: Partial<Product> = {}, onAddToBasket = vi.fn()) => {
 	render(
 		<ul>
-			<ProductCard product={{ ...product, ...overrides }} />
+			<ProductCard product={{ ...product, ...overrides }} onAddToBasket={onAddToBasket} />
 		</ul>
 	);
+	return { onAddToBasket };
+};
 
 describe("ProductCard", () => {
 	test("shows name and formatted price", () => {
@@ -36,7 +39,7 @@ describe("ProductCard", () => {
 	test("shows out of stock when unavailable", () => {
 		renderCard({ inStock: false });
 
-		expect(screen.getByText("Out of stock")).toBeInTheDocument();
+		expect(screen.getAllByText("Out of stock")).toHaveLength(2);
 	});
 
 	test("shows image when imageUrl is set", () => {
@@ -49,5 +52,19 @@ describe("ProductCard", () => {
 		renderCard({ imageUrl: null });
 
 		expect(screen.queryByRole("img")).not.toBeInTheDocument();
+	});
+
+	test("calls onAddToBasket with the product when clicked", async () => {
+		const { onAddToBasket } = renderCard();
+
+		await userEvent.click(screen.getByRole("button", { name: "Add to basket" }));
+
+		expect(onAddToBasket).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }));
+	});
+
+	test("disables the button when out of stock", () => {
+		renderCard({ inStock: false });
+
+		expect(screen.getByRole("button", { name: "Out of stock" })).toBeDisabled();
 	});
 });
