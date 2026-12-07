@@ -59,4 +59,11 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         db.AddRange(entities);
         await db.SaveChangesAsync();
     }
+
+    public async Task<T> QueryAsync<T>(Func<AppDbContext, Task<T>> query)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        return await query(db);
+    }
 }
