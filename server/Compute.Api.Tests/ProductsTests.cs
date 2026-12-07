@@ -2,7 +2,6 @@ using System.Net;
 using System.Net.Http.Json;
 using Compute.Api.Contracts;
 using Compute.Api.Entities;
-using Xunit;
 
 namespace Compute.Api.Tests;
 
@@ -26,7 +25,7 @@ public class ProductsTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsy
     [Fact]
     public async Task GetAll_EmptyDatabase_ReturnsEmptyList()
     {
-        var products = await _client.GetFromJsonAsync<List<ProductResponse>>("/products");
+        var products = await _client.GetFromJsonAsync<List<ProductResponse>>("/api/products");
 
         Assert.NotNull(products);
         Assert.Empty(products);
@@ -37,7 +36,7 @@ public class ProductsTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsy
     {
         await factory.SeedAsync(NewProduct("CPU"), NewProduct("GPU"));
 
-        var products = await _client.GetFromJsonAsync<List<ProductResponse>>("/products");
+        var products = await _client.GetFromJsonAsync<List<ProductResponse>>("/api/products");
 
         Assert.NotNull(products);
         Assert.Equal(2, products.Count);
@@ -48,7 +47,7 @@ public class ProductsTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsy
     {
         await factory.SeedAsync(NewProduct("CPU"), NewProduct("Old GPU", isActive: false));
 
-        var products = await _client.GetFromJsonAsync<List<ProductResponse>>("/products");
+        var products = await _client.GetFromJsonAsync<List<ProductResponse>>("/api/products");
 
         Assert.NotNull(products);
         var product = Assert.Single(products);
@@ -61,7 +60,7 @@ public class ProductsTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsy
         var seeded = NewProduct("CPU");
         await factory.SeedAsync(seeded);
 
-        var response = await _client.GetAsync($"/products/{seeded.Id}");
+        var response = await _client.GetAsync($"/api/products/{seeded.Id}");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var product = await response.Content.ReadFromJsonAsync<ProductResponse>();
@@ -76,7 +75,7 @@ public class ProductsTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsy
         var seeded = NewProduct("GPU", stock: 0);
         await factory.SeedAsync(seeded);
 
-        var product = await _client.GetFromJsonAsync<ProductResponse>($"/products/{seeded.Id}");
+        var product = await _client.GetFromJsonAsync<ProductResponse>($"/api/products/{seeded.Id}");
 
         Assert.NotNull(product);
         Assert.False(product.InStock);
@@ -85,7 +84,7 @@ public class ProductsTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsy
     [Fact]
     public async Task GetById_NotFound_Returns404()
     {
-        var response = await _client.GetAsync("/products/999");
+        var response = await _client.GetAsync("/api/products/999");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -96,7 +95,7 @@ public class ProductsTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsy
         var seeded = NewProduct("Old GPU", isActive: false);
         await factory.SeedAsync(seeded);
 
-        var response = await _client.GetAsync($"/products/{seeded.Id}");
+        var response = await _client.GetAsync($"/api/products/{seeded.Id}");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
