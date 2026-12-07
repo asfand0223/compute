@@ -240,4 +240,28 @@ public class OrdersTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsync
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Create_SameKeyConcurrently_CreatesOneOrderAndAllSucceed()
+    {
+        var cpu = NewProduct("CPU", stock: 100);
+        await factory.SeedAsync(cpu);
+        var request = NewRequest(items: new CreateOrderItemRequest(cpu.Id, 1));
+
+        var responses = await Task.WhenAll(
+            Enumerable.Range(0, 10).Select(_ => _client.PostAsJsonAsync(OrdersUrl, request))
+        );
+
+        Assert.All(responses, r => Assert.True(r.IsSuccessStatusCode, $"Got {r.StatusCode}"));
+
+        var references = await Task.WhenAll(
+            responses.Select(async r =>
+                (await r.Content.ReadFromJsonAsync<OrderResponse>())!.Reference
+            )
+        );
+        Assert.Single(references.Distinct());
+
+        Assert.Equal(1, await CountOrders());
+        Assert.Equal(99, await GetStock(cpu.Id));
+    }
 }

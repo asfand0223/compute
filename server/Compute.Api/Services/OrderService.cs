@@ -47,44 +47,56 @@ public class OrderService(
             );
 
         // 4. Reduce stock and save the order in one transaction.
-        await using var transaction = await unitOfWork.BeginTransactionAsync(ct);
-
-        foreach (var line in lines)
+        try
         {
-            if (!await products.TryReduceStockAsync(line.ProductId, line.Quantity, ct))
-                return new(
-                    CreateOrderStatus.OutOfStock,
-                    Error: $"Not enough stock for {productsById[line.ProductId].Name}"
-                );
+            await using var transaction = await unitOfWork.BeginTransactionAsync(ct);
+
+            foreach (var line in lines)
+            {
+                if (!await products.TryReduceStockAsync(line.ProductId, line.Quantity, ct))
+                    return new(
+                        CreateOrderStatus.OutOfStock,
+                        Error: $"Not enough stock for {productsById[line.ProductId].Name}"
+                    );
+            }
+
+            var order = new Order
+            {
+                IdempotencyKey = request.IdempotencyKey,
+                Email = request.Email,
+                FullName = request.FullName,
+                Phone = request.Phone,
+                AddressLine1 = request.AddressLine1,
+                AddressLine2 = request.AddressLine2,
+                City = request.City,
+                Postcode = request.Postcode,
+                Items = lines
+                    .Select(l => new OrderItem
+                    {
+                        ProductId = l.ProductId,
+                        ProductName = productsById[l.ProductId].Name,
+                        Quantity = l.Quantity,
+                        UnitPrice = productsById[l.ProductId].Price,
+                    })
+                    .ToList(),
+            };
+            order.Total = order.Items.Sum(i => i.UnitPrice * i.Quantity);
+
+            orders.Add(order);
+            await unitOfWork.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
+
+            return new(CreateOrderStatus.Created, order.ToResponse());
         }
-
-        var order = new Order
+        catch (UniqueConstraintException)
         {
-            IdempotencyKey = request.IdempotencyKey,
-            Email = request.Email,
-            FullName = request.FullName,
-            Phone = request.Phone,
-            AddressLine1 = request.AddressLine1,
-            AddressLine2 = request.AddressLine2,
-            City = request.City,
-            Postcode = request.Postcode,
-            Items = lines
-                .Select(l => new OrderItem
-                {
-                    ProductId = l.ProductId,
-                    ProductName = productsById[l.ProductId].Name,
-                    Quantity = l.Quantity,
-                    UnitPrice = productsById[l.ProductId].Price,
-                })
-                .ToList(),
-        };
-        order.Total = order.Items.Sum(i => i.UnitPrice * i.Quantity);
+            // Another request with the same key saved first. Return that order.
+            var winner = await orders.GetByIdempotencyKeyAsync(request.IdempotencyKey, ct);
+            if (winner is null)
+                throw;
 
-        orders.Add(order);
-        await unitOfWork.SaveChangesAsync(ct);
-        await transaction.CommitAsync(ct);
-
-        return new(CreateOrderStatus.Created, order.ToResponse());
+            return new(CreateOrderStatus.AlreadyExists, winner.ToResponse());
+        }
     }
 
     public async Task<OrderResponse?> GetByReferenceAsync(
