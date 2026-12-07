@@ -8,6 +8,8 @@ namespace Compute.Api.Tests;
 
 public class OrdersTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsyncLifetime
 {
+    private const string OrdersUrl = "/api/orders";
+
     private readonly HttpClient _client = factory.CreateClient();
 
     public Task InitializeAsync() => factory.ResetDatabaseAsync();
@@ -53,7 +55,7 @@ public class OrdersTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsync
         await factory.SeedAsync(cpu);
 
         var response = await _client.PostAsJsonAsync(
-            "/orders",
+            OrdersUrl,
             NewRequest(items: new CreateOrderItemRequest(cpu.Id, 2))
         );
 
@@ -72,7 +74,7 @@ public class OrdersTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsync
         await factory.SeedAsync(cpu);
 
         await _client.PostAsJsonAsync(
-            "/orders",
+            OrdersUrl,
             NewRequest(items: new CreateOrderItemRequest(cpu.Id, 3))
         );
 
@@ -86,8 +88,8 @@ public class OrdersTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsync
         await factory.SeedAsync(cpu);
         var request = NewRequest(items: new CreateOrderItemRequest(cpu.Id, 2));
 
-        var first = await _client.PostAsJsonAsync("/orders", request);
-        var second = await _client.PostAsJsonAsync("/orders", request);
+        var first = await _client.PostAsJsonAsync(OrdersUrl, request);
+        var second = await _client.PostAsJsonAsync(OrdersUrl, request);
 
         Assert.Equal(HttpStatusCode.Created, first.StatusCode);
         Assert.Equal(HttpStatusCode.OK, second.StatusCode);
@@ -107,7 +109,7 @@ public class OrdersTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsync
         await factory.SeedAsync(gpu);
 
         var response = await _client.PostAsJsonAsync(
-            "/orders",
+            OrdersUrl,
             NewRequest(items: new CreateOrderItemRequest(gpu.Id, 2))
         );
 
@@ -124,7 +126,7 @@ public class OrdersTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsync
         await factory.SeedAsync(cpu, gpu);
 
         var response = await _client.PostAsJsonAsync(
-            "/orders",
+            OrdersUrl,
             NewRequest(
                 items:
                 [
@@ -143,7 +145,7 @@ public class OrdersTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsync
     public async Task Create_UnknownProduct_Returns400()
     {
         var response = await _client.PostAsJsonAsync(
-            "/orders",
+            OrdersUrl,
             NewRequest(items: new CreateOrderItemRequest(999, 1))
         );
 
@@ -158,7 +160,7 @@ public class OrdersTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsync
         await factory.SeedAsync(cpu);
 
         var response = await _client.PostAsJsonAsync(
-            "/orders",
+            OrdersUrl,
             NewRequest(
                 items:
                 [
@@ -182,7 +184,7 @@ public class OrdersTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsync
             Email = "not-an-email",
         };
 
-        var response = await _client.PostAsJsonAsync("/orders", request);
+        var response = await _client.PostAsJsonAsync(OrdersUrl, request);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -190,7 +192,7 @@ public class OrdersTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsync
     [Fact]
     public async Task Create_NoItems_Returns400()
     {
-        var response = await _client.PostAsJsonAsync("/orders", NewRequest());
+        var response = await _client.PostAsJsonAsync(OrdersUrl, NewRequest());
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }

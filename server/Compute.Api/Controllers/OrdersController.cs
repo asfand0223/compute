@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Compute.Api.Controllers;
 
 [ApiController]
-[Route("orders")]
+[Route("api/[controller]")]
 public class OrdersController(IOrderService orderService) : ControllerBase
 {
     [HttpPost]
